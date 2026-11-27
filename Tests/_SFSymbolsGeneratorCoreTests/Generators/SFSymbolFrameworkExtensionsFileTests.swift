@@ -22,15 +22,16 @@ import SwiftStructureKitTestSupport
 			),
 		]
 
-		let file = SFSymbolFrameworkExtensionsFile.generate(
+        let file = try #require(SFSymbolFrameworkExtensionsFile.generate(
 			.uiKit,
 			symbols: symbols,
 			fileName: "SFSymbolResource+Shapes+UIKit.generated.swift",
 			using: context,
-		)
+		))
 		let outputURL = try #require(context.frameWorkConvenienceFile(.uiKit, for: SFSymbolCategory(key: "shapes")))
 
-		try CodeGenerator().renderIfChanged(try #require(file), to: outputURL, using: context)
+
+		try CodeGenerator().renderIfChanged(file, to: outputURL, using: context)
 		let output = String(decoding: try Data(contentsOf: outputURL), as: UTF8.self)
 
 		expectRendered(output, equals: try Fixtures.url("SFSymbolFrameworkUIKitExtensionsFile"))
@@ -50,15 +51,15 @@ import SwiftStructureKitTestSupport
 			),
 		]
 
-		let file = SFSymbolFrameworkExtensionsFile.generate(
+		let file = try #require(SFSymbolFrameworkExtensionsFile.generate(
 			.appKit,
 			symbols: symbols,
 			fileName: "SFSymbolResource+Shapes+AppKit.generated.swift",
 			using: context,
-		)
+		))
 		let outputURL = try #require(context.frameWorkConvenienceFile(.uiKit, for: SFSymbolCategory(key: "shapes")))
 
-		try CodeGenerator().renderIfChanged(try #require(file), to: outputURL, using: context)
+		try CodeGenerator().renderIfChanged(file, to: outputURL, using: context)
 		let output = String(decoding: try Data(contentsOf: outputURL), as: UTF8.self)
 
 		expectRendered(output, equals: try Fixtures.url("SFSymbolFrameworkAppKitExtensionsFile"))
