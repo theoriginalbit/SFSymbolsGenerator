@@ -8,7 +8,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct SFSymbolResourceFileTests {
-	@Test(arguments: Self.permutations) func `generates convenience initializers only for requested frameworks`(_ input: TestInput) throws {
+	@Test(arguments: Self.permutations) func `generates convenience initializers only for requested frameworks`(_ input: TestInput) async throws {
 		let directory = try TempDir.create()
 		defer { try? TempDir.remove(directory) }
 
@@ -20,9 +20,8 @@ import SwiftStructureKitTestSupport
 
 		let outputURL = context.symbolResourceFile()
 		try CodeGenerator().renderIfChanged(file, to: outputURL, using: context)
-		let output = String(decoding: try Data(contentsOf: outputURL), as: UTF8.self)
 
-		expectRendered(output, equals: try Fixtures.url(input.fixture))
+		await expectRendered(outputURL, equals: try Fixtures.url(input.fixture))
 	}
 
 	// MARK: Test support

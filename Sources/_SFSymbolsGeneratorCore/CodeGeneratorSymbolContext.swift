@@ -12,15 +12,42 @@ extension CodeGenerator {
 		let context: Context<Diagnostics>
 		let metadata: SFSymbolMetadata
 		let fileURLProvider: FileURLProvider
+        let requestedSymbols: [String]
 
 		init(context: Context<Diagnostics>, metadata: SFSymbolMetadata) {
 			self.context = context
 			self.metadata = metadata
 			self.fileURLProvider = FileURLProvider(outputDirectory: context.outputDirectory)
+
+            var requestedSymbols: [String] = []
+            for requestedSymbol in context.onlyGenerateSymbols {
+                if let symbol = metadata.symbol(named: requestedSymbol.name) {
+                    requestedSymbols.append(symbol.name)
+
+                    // if the requested symbol was deprecated, we should include
+                    // the symbol it was replaced by so that the fixit warning
+                    // resolves to a real symbol
+                    if let replacementName = symbol.replacementName {
+                        requestedSymbols.append(replacementName)
+                    }
+                } else {
+                    context.error("SF Symbol with name '\(requestedSymbol)' does not exist", location: requestedSymbol.$name)
+                }
+            }
+            self.requestedSymbols = requestedSymbols
 		}
 
 		subscript<T>(dynamicMember keyPath: KeyPath<Context<Diagnostics>, T>) -> T {
 			context[keyPath: keyPath]
+		}
+
+		func symbols(in category: SFSymbolCategory) -> [SFSymbol] {
+			let symbols = metadata.symbols(in: category)
+            guard !requestedSymbols.isEmpty else {
+                return symbols
+            }
+            // return only symbols that are part of the callers `onlyGenerateSymbols` request
+            return symbols.filter { requestedSymbols.contains($0.name) }
 		}
 
 		func swiftIdentifier(for value: SFSymbol) -> String? {

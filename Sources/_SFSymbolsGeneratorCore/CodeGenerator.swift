@@ -30,7 +30,10 @@ package struct CodeGenerator {
 
 		informUserAboutFilesThatWillBeSkippedBasedOnContext(context)
 
-		let context = SymbolContext(context: context, metadata: metadata)
+		let context = SymbolContext(
+			context: context,
+			metadata: metadata,
+		)
 		let (totalFiles, totalSymbols) = try generateSFSymbolFiles(using: context)
 		print("Generated", totalFiles, "files for", totalSymbols, "SF Symbols")
 
@@ -70,7 +73,7 @@ package struct CodeGenerator {
 		for category: SFSymbolCategory,
 		using context: SymbolContext<some DiagnosticCollector>,
 	) throws -> (filesCount: Int, symbolsCount: Int) {
-		let symbols = context.metadata.symbols(in: category)
+		let symbols = context.symbols(in: category)
 
 		var filesCount: Int = 0
 
@@ -90,7 +93,7 @@ package struct CodeGenerator {
 		using context: SymbolContext<some DiagnosticCollector>,
 	) throws -> Int {
 		let output = context.categoryFile(for: category)
-		let file = SFSymbolDefinitionsFile.generate(symbols, for: category, fileName: output.lastPathComponent, using: context)
+        let file = SFSymbolDefinitionsFile.generate(symbols, for: category, fileName: output.lastPathComponent, using: context)
 		try renderIfChanged(file, to: output, using: context)
 		return 1
 	}
@@ -107,12 +110,8 @@ package struct CodeGenerator {
 		}
 
 		guard context.symbolExtensions, context.uiFrameworks.contains(framework) else {
-			if context.isRunningAsBuildTool {
-				try renderIfChanged(Data(), to: output, using: context)
-				return 1
-			}
-			context.info("Skipping writing to \(output.path())")
-			return 0
+            try renderIfChanged(nil, to: output, using: context)
+			return 1
 		}
 
 		guard let file = SFSymbolFrameworkExtensionsFile.generate(
@@ -127,10 +126,19 @@ package struct CodeGenerator {
 	}
 
 	func renderIfChanged(
-		_ file: SwiftFile,
+		_ file: SwiftFile?,
 		to outputURL: URL,
 		using context: SymbolContext<some DiagnosticCollector>,
 	) throws {
+        guard let file else {
+            // If running as a build tool we've guaranteed files would exist
+            // to the compiler, so we should render an empty file
+            if context.isRunningAsBuildTool {
+                return try renderIfChanged(Data(), to: outputURL, using: context)
+            }
+            context.info("Skipping writing to \(outputURL.path())")
+            return
+        }
 		let data = file.render(indentUsing: .spaces(4))
 		try renderIfChanged(data, to: outputURL, using: context)
 	}
@@ -152,7 +160,7 @@ package struct CodeGenerator {
 
 	private func informUserAboutFilesThatWillBeSkippedBasedOnContext(_ context: Context<some DiagnosticCollector>) {
 		if context.symbolExtensions, context.uiFrameworks.contains(.swiftUI) {
-			context.info("SwiftUI Image will not have symbol conveniences (e.g. Image.circleFilled) generated, use explicit Image(system: .circleFilled) instead")
+			context.info("SwiftUI Image will not have symbol conveniences (e.g. Image.circleFilled) generated, use explicit Image(systemSymbol: .circleFilled) instead")
 		}
 
 		for framework in [UIFramework.appKit, .uiKit] {

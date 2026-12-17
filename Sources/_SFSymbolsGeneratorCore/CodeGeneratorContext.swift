@@ -6,8 +6,9 @@ import struct Foundation.URL
 import enum SwiftStructureKit.AccessModifierDescriptor
 
 package extension CodeGenerator {
-	struct Context<Diagnostics: DiagnosticCollector> {
-		let outputDirectory: URL
+    struct Context<Diagnostics: DiagnosticCollector> {
+        let outputDirectory: URL
+        let onlyGenerateSymbols: Set<SymbolFilter>
 		let diagnostics: Diagnostics
 		let _accessModifier: AccessModifier
 		let accessModifier: AccessModifierDescriptor
@@ -18,6 +19,7 @@ package extension CodeGenerator {
 
 		package init(
 			outputDirectory: URL,
+            onlyGenerateSymbols: Set<SymbolFilter>,
 			diagnostics: Diagnostics,
 			accessModifier: AccessModifier,
 			symbolExtensions: Bool,
@@ -26,6 +28,7 @@ package extension CodeGenerator {
 			isRunningAsBuildTool: Bool,
 		) {
 			self.outputDirectory = outputDirectory
+            self.onlyGenerateSymbols = onlyGenerateSymbols
 			self.diagnostics = diagnostics
 			self._accessModifier = accessModifier
 			self.accessModifier = switch accessModifier {

@@ -8,6 +8,7 @@ import Foundation
 enum GeneratorTestContext {
 	static func make(
 		outputDirectory: URL,
+        onlyGenerateSymbols: Set<SymbolFilter> = [],
 		uiFrameworks: Set<UIFramework> = [],
 		rawIdentifiers: Bool = false,
 	) throws -> CodeGenerator.SymbolContext<TestDiagnosticCollector> {
@@ -28,6 +29,7 @@ enum GeneratorTestContext {
 		return CodeGenerator.SymbolContext(
 			context: CodeGenerator.Context(
 				outputDirectory: outputDirectory,
+                onlyGenerateSymbols: onlyGenerateSymbols,
 				diagnostics: TestDiagnosticCollector(),
 				accessModifier: .public,
 				symbolExtensions: true,

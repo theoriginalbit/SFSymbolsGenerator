@@ -17,10 +17,38 @@ struct GenerateCommand: ParsableCommand {
 		help: ArgumentHelp(
 			"Path for the generated Swift file.",
 			discussion: "If not provided it will be generated in the current working directory.",
+            valueName: "path",
 		),
 		completion: .directory,
 	)
 	private var outputDirectory: URL? = nil
+
+    @Option(
+        name: .customLong("only-generate-symbols"),
+        parsing: .upToNextOption,
+        help: ArgumentHelp(
+            "Only generate the SF Symbols listed.",
+            discussion: "If you wish to supply the list as a file, use --only-generate-symbols-file.",
+            valueName: "symbol-name",
+        ),
+    )
+    private var onlyGenerateSymbols: [String] = []
+
+    @Option(
+        name: .customLong("only-generate-symbols-file"),
+        help: ArgumentHelp(
+            "Only generate the SF Symbols listed in the file.",
+            discussion: """
+                The file is expected to be a text file with each symbol on a new line. For example:
+
+                  rectangle.grid.2x2
+                  tag
+                """,
+            valueName: "txt-file",
+        ),
+        completion: .file(extensions: ["txt"]),
+    )
+    private var onlyGenerateSymbolsFile: URL? = nil
 
 	@Flag(
 		inversion: .prefixedEnableDisable,
@@ -71,13 +99,32 @@ struct GenerateCommand: ParsableCommand {
 	)
 	private var verbose: Int
 
+    func validate() throws {
+        if !onlyGenerateSymbols.isEmpty && onlyGenerateSymbolsFile != nil {
+            throw ValidationError("--only-generate-symbols and --only-generate-symbols-file are mutually exclusive")
+        }
+        if let onlyGenerateSymbolsFile {
+            let fileManager = FileManager.default
+            var isDirectory: ObjCBool = false
+            let path = onlyGenerateSymbolsFile.path()
+            guard fileManager.fileExists(atPath: path, isDirectory: &isDirectory), !isDirectory.boolValue else {
+                throw ValidationError("No file found at '\(path)'.")
+            }
+            guard fileManager.isReadableFile(atPath: path) else {
+                throw ValidationError("Cannot read file '\(path)'.")
+            }
+        }
+    }
+
 	func run() throws {
 		do {
 			let diagnostics = StandardDiagnosticCollector(mode: diagnosticMode, verbosity: verbose)
 			let outputDirectory = try resolvedOutputDirectory(diagnostics: diagnostics)
+            let onlyGenerateSymbols = try resolveOnlyGenerateSymbols()
 
 			let context = CodeGenerator.Context(
 				outputDirectory: outputDirectory,
+                onlyGenerateSymbols: onlyGenerateSymbols,
 				diagnostics: diagnostics,
 				accessModifier: accessModifier,
 				symbolExtensions: symbolExtensions,
@@ -105,4 +152,29 @@ struct GenerateCommand: ParsableCommand {
 		}
 		return URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 	}
+
+    private func resolveOnlyGenerateSymbols() throws -> Set<SymbolFilter> {
+        guard onlyGenerateSymbols.isEmpty else {
+            return Set(onlyGenerateSymbols.map({ SymbolFilter(name: $0, location: nil) }))
+        }
+        guard let onlyGenerateSymbolsFile else {
+            return []
+        }
+        
+        let text = try String(contentsOf: onlyGenerateSymbolsFile, encoding: .utf8)
+        var requested: Set<SymbolFilter> = []
+        var line = 1
+        text.enumerateLines { content, _ in
+            requested.insert(SymbolFilter(
+                name: content,
+                location: SourceLocation(
+                    file: onlyGenerateSymbolsFile,
+                    line: line,
+                    column: 1
+                ),
+            ))
+            line += 1
+        }
+        return requested
+    }
 }

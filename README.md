@@ -29,14 +29,6 @@ sfgenerate generate \
   --public
 ```
 
-| Option | Description |
-| --- | --- |
-| `--output-directory <path>` | Directory for the generated `.generated.swift` files. Defaults to the current working directory. |
-| `--ui-frameworks <frameworks>` | Comma-separated frameworks: `AppKit`, `UIKit`, and `SwiftUI`. Defaults to all three. |
-| `--public`, `--package`, `--internal` | Access modifier for generated code. Defaults to `--internal`. |
-| `--enable-raw-identifiers` | Emit identifiers using Swift 6.2 raw identifier syntax. Disabled by default. |
-| `--verbose` | Repeat to increase diagnostic verbosity (`-vvv` for full verbosity.) |
-
 Run `sfgenerate help generate` for the complete command reference.
 
 ### SwiftPM build-tool plugin
@@ -50,22 +42,30 @@ Add the `SFSymbolsGeneratorPlugin` build-tool plugin to a target to generate its
 )
 ```
 
-The plugin writes the generated files to its plugin output directory. To configure generation, add an optional `.sfgenerate.json` config file to the package root:
+The plugin writes the generated files to its plugin output directory. To customise generation, see [Plugin configuration](#plugin-configuration) below.
+
+### Using the plugin in an Xcode project
+
+Add SFSymbolsGenerator as a package dependency in Xcode, then add `SFSymbolsGeneratorPlugin` to your app target from **Build Phases > Run Build Tool Plug-ins**. The plugin generates its files in Xcode's plugin output directory. To customise generation, see [Plugin configuration](#plugin-configuration) below.
+
+### Plugin configuration
+
+To configure generation, add a `.sfgenerate.json` config file to the package root (SwiftPM) or the target's input files (Xcode project):
 
 ```json
 {
   "symbolExtensions": true,
   "accessModifier": "internal",
   "uiFrameworks": ["AppKit", "SwiftUI", "UIKit"],
-  "rawIdentifiers": false
+  "rawIdentifiers": false,
+  "generateSymbols": ["circle", "circle.fill"]
 }
 ```
 
-Each field is optional and defaults to the value shown. `accessModifier` accepts `public`, `package`, or `internal`; `uiFrameworks` accepts any combination of `AppKit`, `UIKit`, and `SwiftUI`.
+Each field is optional and is validated in the same way as if running the tool via the CLI.
 
-### Using the plugin in an Xcode project
-
-Add SFSymbolsGenerator as a package dependency in Xcode, then add `SFSymbolsGeneratorPlugin` to your app target from **Build Phases > Run Build Tool Plug-ins**. The plugin generates its files in Xcode's plugin output directory. To configure it, add `.sfgenerate.json` to the target's input files; it accepts the same options described above.
+> [!NOTE]
+> If you request a symbol which has been deprecated the replacement symbol will also be implicitly included in the generated output. e.g. if you request `doc.on.doc` then `document.on.document` will also be included.
 
 ### Using the generated code
 

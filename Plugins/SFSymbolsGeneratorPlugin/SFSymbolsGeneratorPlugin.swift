@@ -17,27 +17,41 @@ struct SFSymbolsGeneratorPlugin {
 			path: "Generated",
 			directoryHint: .isDirectory,
 		)
-		let configuration = try GeneratorConfiguration.load(from: configurationURL)
 
 		var arguments = [
 			"generate",
 			"--output-directory",
-			outputDirectory.path(),
+            outputDirectory.path(),
 			"--build-tool",
+            "--mode",
+            "xcode",
+            "-vvv",
 		]
-		if let accessModifier = configuration.accessModifier {
-			arguments.append("--\(accessModifier)")
-		}
-		if !configuration.uiFrameworks.isEmpty {
-			arguments.append("--ui-frameworks")
-			arguments.append(configuration.uiFrameworks.joined(separator: ","))
-		}
-		if configuration.symbolExtensions == false {
-			arguments.append("--disable-symbol-extensions")
-		}
-		if configuration.rawIdentifiers == true {
-			arguments.append("--enable-raw-identifiers")
-		}
+
+        var inputFiles: [URL] = []
+        if let configurationURL, FileManager.default.fileExists(atPath: configurationURL.path()) {
+            inputFiles.append(configurationURL)
+
+            let configuration = try JSONDecoder().decode(GeneratorConfiguration.self, from: Data(contentsOf: configurationURL))
+
+            if let accessModifier = configuration.accessModifier {
+                arguments.append("--\(accessModifier)")
+            }
+            if !configuration.uiFrameworks.isEmpty {
+                arguments.append("--ui-frameworks")
+                arguments.append(configuration.uiFrameworks.joined(separator: ","))
+            }
+            if configuration.symbolExtensions == false {
+                arguments.append("--disable-symbol-extensions")
+            }
+            if configuration.rawIdentifiers == true {
+                arguments.append("--enable-raw-identifiers")
+            }
+            if !configuration.generateSymbols.isEmpty {
+                arguments.append("--only-generate-symbols")
+                arguments.append(contentsOf: configuration.generateSymbols)
+            }
+        }
 
 		let outputs = try generatedFiles(in: outputDirectory)
 		return [
@@ -45,6 +59,7 @@ struct SFSymbolsGeneratorPlugin {
 				displayName: "Generate SF Symbols",
 				executable: tool.url,
 				arguments: arguments,
+				inputFiles: inputFiles,
 				outputFiles: outputs,
 			),
 		]
@@ -72,7 +87,6 @@ extension SFSymbolsGeneratorPlugin: XcodeBuildToolPlugin {
 		guard configurationFiles.count <= 1 else {
 			throw PluginError("Expected at most one .sfgenerate.json config file in the Xcode target inputs.")
 		}
-
 		return try createBuildCommands(
 			pluginWorkDirectory: context.pluginWorkDirectoryURL,
 			tool: context.tool,

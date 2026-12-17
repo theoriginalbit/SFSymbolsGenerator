@@ -12,6 +12,7 @@ enum SFSymbolFrameworkExtensionsFile {
 		fileName: String,
 		using context: CodeGenerator.SymbolContext<some DiagnosticCollector>,
 	) -> SwiftFile? {
+        guard !symbols.isEmpty else { return nil }
 		let fileBody: TopLevelDeclarationDescriptor?
 		switch framework {
 		case .appKit:

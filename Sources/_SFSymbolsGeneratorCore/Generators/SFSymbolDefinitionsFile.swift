@@ -11,8 +11,9 @@ enum SFSymbolDefinitionsFile {
 		for category: SFSymbolCategory,
 		fileName: String,
 		using context: CodeGenerator.SymbolContext<some DiagnosticCollector>,
-	) -> SwiftFile {
-		SwiftFile(headerComment: CommonFile.fileHeader(fileName: fileName)) {
+	) -> SwiftFile? {
+        guard !symbols.isEmpty else { return nil }
+		return SwiftFile(headerComment: CommonFile.fileHeader(fileName: fileName)) {
 			ExtensionDescriptor(.identifier(CommonFile.resourceStructName), accessModifier: context.accessModifier) {
 				for symbol in symbols {
 					if let identifier = context.swiftIdentifier(for: symbol) {

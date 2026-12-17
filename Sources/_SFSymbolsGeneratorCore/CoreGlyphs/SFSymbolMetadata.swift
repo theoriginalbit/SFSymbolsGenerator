@@ -49,6 +49,24 @@ struct SFSymbolMetadata: Sendable {
 		allSymbolsByCategory[category, default: []]
 	}
 
+    func symbol(named name: String) -> SFSymbol? {
+        // if we're searching for a deprecation it should be in the same category,
+        // but they could move a symbol between categories, so search others
+        for category in categories {
+            if let symbol = symbol(named: name, in: category) {
+                return symbol
+            }
+        }
+        return nil
+    }
+
+    private func symbol(named: String, in category: SFSymbolCategory) -> SFSymbol? {
+        for symbol in symbols(in: category) where symbol.name == named {
+            return symbol
+        }
+        return nil
+    }
+
 	/// A set of all language codes, used to determine if the last segment of a symbol is a language code.
 	private static let isoLanguageCodes = Set(Locale.LanguageCode.isoLanguageCodes.map(\.identifier))
 
