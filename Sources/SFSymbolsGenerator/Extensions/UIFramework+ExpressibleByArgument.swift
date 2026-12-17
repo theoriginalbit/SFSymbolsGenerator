@@ -7,22 +7,22 @@ import ArgumentParser
 import Foundation
 
 extension UIFramework: ExpressibleByArgument {
-	package init?(argument: String) {
-		guard let match = Self.allCases.first(where: {
-			$0.rawValue.caseInsensitiveCompare(argument) == .orderedSame
-		}) else { return nil }
-		self = match
-	}
+    package init?(argument: String) {
+        guard let match = Self.allCases.first(where: {
+            $0.rawValue.caseInsensitiveCompare(argument) == .orderedSame
+        }) else { return nil }
+        self = match
+    }
 
-	package var defaultValueDescription: String {
-		rawValue
-	}
+    package var defaultValueDescription: String {
+        rawValue
+    }
 
-	package static var allValueStrings: [String] {
-		Self.allCases.map(\.rawValue)
-	}
+    package static var allValueStrings: [String] {
+        allCases.map(\.rawValue)
+    }
 
-	package static var defaultCompletionKind: CompletionKind {
-		.list(allValueStrings)
-	}
+    package static var defaultCompletionKind: CompletionKind {
+        .list(allValueStrings)
+    }
 }

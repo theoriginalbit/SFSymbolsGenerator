@@ -5,11 +5,11 @@
 import Foundation
 
 package enum UIFramework: String, Hashable, CaseIterable {
-	case appKit = "AppKit"
-	case uiKit = "UIKit"
-	case swiftUI = "SwiftUI"
+    case appKit = "AppKit"
+    case uiKit = "UIKit"
+    case swiftUI = "SwiftUI"
 
-	package static let allCasesAsList = UIFramework.allCases
-		.map(\.rawValue)
-		.joined(separator: ",")
+    package static let allCasesAsList = UIFramework.allCases
+        .map(\.rawValue)
+        .joined(separator: ",")
 }

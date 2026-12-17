@@ -2,23 +2,23 @@
 // Copyright © 2026 SFSymbolsGenerator. All rights reserved.
 //
 
-import Testing
 @testable import _SFSymbolsGeneratorCore
+import Testing
 
 final class TestDiagnosticOutput: DiagnosticOutput {
-	private(set) var storage: [String] = []
+    private(set) var storage: [String] = []
 
-	var isEmpty: Bool {
-		storage.isEmpty
-	}
+    var isEmpty: Bool {
+        storage.isEmpty
+    }
 
-	init() {}
+    init() {}
 
-	func writeLine(_ line: String) {
-		storage.append(line)
-	}
+    func writeLine(_ line: String) {
+        storage.append(line)
+    }
 
-	func contains(_ string: String) -> Bool {
-		storage.contains(string)
-	}
+    func contains(_ string: String) -> Bool {
+        storage.contains(string)
+    }
 }

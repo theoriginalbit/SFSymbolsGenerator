@@ -5,11 +5,11 @@
 import Foundation
 
 struct PluginError: LocalizedError {
-	let message: String
+    let message: String
 
-	init(_ message: String) {
-		self.message = message
-	}
+    init(_ message: String) {
+        self.message = message
+    }
 
-	var errorDescription: String? { message }
+    var errorDescription: String? { message }
 }
