@@ -11,7 +11,7 @@ struct SFSymbolsGenerator: ParsableCommand {
 	static let configuration = CommandConfiguration(
 		commandName: "sfgenerate",
 		abstract: "Generate type-safe access to SF Symbols.",
-		version: GitVersion.current,
+		version: toolVersion,
 		subcommands: [GenerateCommand.self],
 		defaultSubcommand: GenerateCommand.self,
 	)

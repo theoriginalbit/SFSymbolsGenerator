@@ -38,9 +38,6 @@ let package = Package(
 				.product(name: "ArgumentParser", package: "swift-argument-parser"),
 			],
 			path: "Sources/SFSymbolsGenerator",
-			plugins: [
-				.plugin(name: "GitVersionPlugin"),
-			],
 		),
 		.testTarget(
 			name: "_SFSymbolsGeneratorCoreTests",
@@ -57,10 +54,6 @@ let package = Package(
 			dependencies: [
 				.target(name: "sfgenerate"),
 			],
-		),
-		.plugin(
-			name: "GitVersionPlugin",
-			capability: .buildTool(),
 		),
 		.plugin(
 			name: "SFSymbolsGeneratorPlugin",
